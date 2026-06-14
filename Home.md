@@ -77,6 +77,40 @@ import { TaktEventDirective } from '@vskstudio/takt-angular'
 export class SignupComponent {}
 ```
 
+## Widgets
+
+Standalone, server-rendered widget components. The badge is an `<img>` (SVG); the embed is a sandboxed `<iframe>` (`sandbox="allow-scripts allow-same-origin"`, `referrerpolicy="strict-origin-when-cross-origin"`). Both lazy-load.
+
+```ts
+import { TaktBadgeComponent, TaktEmbedComponent } from '@vskstudio/takt-angular'
+
+@Component({
+  standalone: true,
+  imports: [TaktBadgeComponent, TaktEmbedComponent],
+  template: `
+    <takt-badge domain="example.com" variant="d" glyph="dash" lang="fr" alt="Visits" />
+    <takt-embed domain="example.com" theme="dark" [width]="404" [height]="264" />
+  `,
+})
+export class StatsComponent {}
+```
+
+**`<takt-badge>`** inputs: `domain` (required), `variant` (`'a' | 'b' | 'd'`), `glyph` (`'unplug' | 'dash' | 'off' | 'eyeoff'`), `lang` (`'fr' | 'en'`), `host`, and `alt` — an overridable label that defaults to `"takt"`.
+
+**`<takt-embed>`** inputs: `domain` (required), `theme` (`'light' | 'dark' | 'auto'`), `lang`, `host`, `width` (404), `height` (264), `title` (`"takt"`).
+
+The optional `host` input must be an absolute `http(s)` URL — core validates it (throwing on anything else, e.g. a `javascript:` URL) and reduces a valid host to its origin (dropping any path or query). An empty `host` targets the same origin. The embed `src` is built by core's trusted URL builder and only then passed through `bypassSecurityTrustResourceUrl`, so the sanitizer bypass only ever trusts a scheme-checked URL.
+
+Read public stats programmatically with `createStats`:
+
+```ts
+import { createStats } from '@vskstudio/takt-angular'
+
+const stats = createStats({ domain: 'example.com' })
+const summary = await stats.summary({ period: '7d' })
+const series = await stats.timeseries({ period: '30d' })
+```
+
 ## Framework-agnostic custom element
 
 For non-Angular pages (or a plain `<script>` tag), use the self-contained `<takt-analytics>` element. Privacy attributes are on by default; set them to `false` to disable.
@@ -104,6 +138,9 @@ Via CDN (bundles core, no build step):
 | `provideTakt(config?)` | `EnvironmentProviders` — install at bootstrap. |
 | `TaktService` | Injectable: `track`, `pageview`, `optOut`, `optIn`, `instance`. |
 | `TaktEventDirective` | `[taktEvent]` standalone directive for click tracking. |
+| `TaktBadgeComponent` | `<takt-badge>` standalone component — server-rendered SVG badge. |
+| `TaktEmbedComponent` | `<takt-embed>` standalone component — sandboxed server-rendered iframe. |
+| `createStats(opts?)` | Public stats client (`summary`/`timeseries`/`realtime`/`breakdown`). |
 | `TAKT_CONFIG` | InjectionToken holding the resolved config. |
 | `defineTaktElement` | Registers `<takt-analytics>` (from `./element`). |
 
