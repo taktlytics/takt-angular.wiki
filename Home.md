@@ -146,7 +146,7 @@ Via CDN (bundles core, no build step):
 
 ### `TaktConfig`
 
-`domain?`, `endpoint?`, `outbound = false`, `files = false` (or `string[]`), `spa = true`, `respectDnt = true`, `excludeLocalhost = true`.
+`domain?`, `endpoint?`, `outbound = false`, `files = false` (or `string[]`), `spa = true`, `respectDnt = true`, `excludeLocalhost = true`, `exclude = []` (path prefixes never tracked, e.g. `['/app', '/account']`, segment-bounded, checked at send time).
 
 ## License
 
