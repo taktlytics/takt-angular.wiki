@@ -8,6 +8,8 @@ Idiomatic Angular wrapper for [Takt](https://github.com/vskstudio/takt-core), pr
 pnpm add @vskstudio/takt-angular @vskstudio/takt-core
 ```
 
+`@vskstudio/takt-core` is a peer dependency. Since 0.8.0 (route redaction), it must be `>=0.10.0`.
+
 ## Setup
 
 Register Takt once at bootstrap with `provideTakt`. It boots only in the browser, fires the initial pageview, wires up the requested autocapture, and disposes everything when the app is destroyed.
@@ -53,6 +55,40 @@ export class CheckoutComponent {
   // takt.pageview(), takt.optOut(), takt.optIn() are also available.
 }
 ```
+
+## Route redaction
+
+Since 0.8.0 (with `@vskstudio/takt-core` 0.10.0). Query strings are stripped by default, but path segments are sent as they are: `/verify/abc123` leaks the token. List the sensitive routes with `redactRoutes` and a matching path is sent as its pattern, while every other path keeps its real value.
+
+```ts
+provideTakt({
+  redactRoutes: ['/verify/:token', '/invoices/:id'],
+})
+```
+
+`/verify/abc123` is then sent as `/verify/:token`. Patterns accept Angular syntax (`:param`, `:param?`, `*`, `**`) as well as `[param]`, `[[optional]]`, `[...rest]` and `(group)`. The rule covers the page URL, same-origin referrers, outbound and download links, and 404 paths.
+
+For a fully private app, `routeTemplates: true` sends every page as its route template (`/users/42` becomes `/users/:id`). Give it a `routeTemplate` resolver: it runs in the injection context of `provideTakt`, so it can `inject()` the router, and `routeTemplateFromSnapshot` turns the router snapshot into a template.
+
+```ts
+import { inject } from '@angular/core'
+import { provideRouter, Router } from '@angular/router'
+import { provideTakt, routeTemplateFromSnapshot } from '@vskstudio/takt-angular'
+
+bootstrapApplication(AppComponent, {
+  providers: [
+    provideRouter(routes),
+    provideTakt({
+      routeTemplates: true,
+      routeTemplate: () => routeTemplateFromSnapshot(inject(Router).routerState.snapshot.root),
+    }),
+  ],
+})
+```
+
+`routeTemplateFromSnapshot` follows `firstChild` from the root, joins the non-empty `routeConfig.path` values (layout routes with `path: ''` are skipped) and returns `/` when none is set. In this mode the initial pageview waits for the app to become stable, so the initial navigation has matched its route before the template is read. When the resolver returns nothing, `redactRoutes` still applies and the real path is sent otherwise. The package does not depend on `@angular/router`: the helper only reads the snapshot shape.
+
+On a public site, prefer `redactRoutes`: `routeTemplates` merges every article into one row. The CDN snippet of `@vskstudio/takt-core` does not support these options. Details and pattern syntax: [core wiki, Privacy](https://github.com/vskstudio/takt-core/wiki/Privacy#route-redaction).
 
 ## Track clicks declaratively
 
@@ -126,6 +162,8 @@ defineTaktElement() // also auto-runs on import
 
 Add a `debug` attribute to log each payload; `debug="false"` or `"0"` turns it off.
 
+Add `redact-routes` with a comma-separated list of patterns to send sensitive paths as their pattern: `<takt-analytics redact-routes="/verify/:token, /reset/:code"></takt-analytics>`. The element has no router, so it does not support `routeTemplates`.
+
 Via CDN (bundles core, no build step):
 
 ```html
@@ -144,12 +182,13 @@ Via CDN (bundles core, no build step):
 | `TaktEmbedComponent` | `<takt-embed>` standalone component — sandboxed server-rendered iframe. |
 | `createStats(opts?)` | Public stats client (`summary`/`timeseries`/`realtime`/`breakdown`). |
 | `optOut`, `optIn`, `isOptedOut` | Consent functions re-exported from core, usable without any instance. |
+| `routeTemplateFromSnapshot(root)` | Builds a route template (`/users/:id`) from a router snapshot, for `routeTemplate`. |
 | `TAKT_CONFIG` | InjectionToken holding the resolved config. |
 | `defineTaktElement` | Registers `<takt-analytics>` (from `./element`). |
 
 ### `TaktConfig`
 
-`domain?`, `endpoint?`, `outbound = false`, `files = false` (or `string[]`), `spa = true`, `respectDnt = true`, `excludeLocalhost = true`, `exclude = []` (path prefixes never tracked, e.g. `['/app', '/account']`, segment-bounded, checked at send time), `scrubUrl?` (transforms the page URL, the referrer, and the `url` prop of outbound-link and file-download events), `debug = false` (logs each payload with `console.debug` before sending).
+`domain?`, `endpoint?`, `outbound = false`, `files = false` (or `string[]`), `spa = true`, `respectDnt = true`, `excludeLocalhost = true`, `exclude = []` (path prefixes never tracked, e.g. `['/app', '/account']`, segment-bounded, checked at send time), `scrubUrl?` (transforms the page URL, the referrer, and the `url` prop of outbound-link and file-download events), `debug = false` (logs each payload with `console.debug` before sending), `redactRoutes = []` (route patterns sent as the pattern instead of the real path, e.g. `['/verify/:token']`, see [Route redaction](#route-redaction)), `routeTemplates = false` (send every page as its route template; needs `routeTemplate`), `routeTemplate?` (returns the current route template; runs in the injection context, so it can `inject(Router)`).
 
 ## License
 
