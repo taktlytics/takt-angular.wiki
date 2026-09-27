@@ -33,7 +33,7 @@ SSR-safe: on the server `provideTakt` is inert and `TaktService` no-ops.
 
 ## Track events imperatively
 
-Inject `TaktService` anywhere. Every method is a never-throwing no-op before init or on the server.
+Inject `TaktService` anywhere. Every method is a never-throwing no-op on the server, and before init except consent: `optOut()`, `optIn()` and `isOptedOut()` go straight to the stored choice, so a consent banner works before `provideTakt` has booted.
 
 ```ts
 import { Component, inject } from '@angular/core'
@@ -124,6 +124,8 @@ defineTaktElement() // also auto-runs on import
 <takt-analytics domain="example.com" outbound files></takt-analytics>
 ```
 
+Add a `debug` attribute to log each payload; `debug="false"` or `"0"` turns it off.
+
 Via CDN (bundles core, no build step):
 
 ```html
@@ -136,17 +138,18 @@ Via CDN (bundles core, no build step):
 | Export | Description |
 | --- | --- |
 | `provideTakt(config?)` | `EnvironmentProviders` — install at bootstrap. |
-| `TaktService` | Injectable: `track`, `pageview`, `optOut`, `optIn`, `instance`. |
+| `TaktService` | Injectable: `track`, `pageview`, `optOut`, `optIn`, `isOptedOut`, `instance`. |
 | `TaktEventDirective` | `[taktEvent]` standalone directive for click tracking. |
 | `TaktBadgeComponent` | `<takt-badge>` standalone component — server-rendered SVG badge. |
 | `TaktEmbedComponent` | `<takt-embed>` standalone component — sandboxed server-rendered iframe. |
 | `createStats(opts?)` | Public stats client (`summary`/`timeseries`/`realtime`/`breakdown`). |
+| `optOut`, `optIn`, `isOptedOut` | Consent functions re-exported from core, usable without any instance. |
 | `TAKT_CONFIG` | InjectionToken holding the resolved config. |
 | `defineTaktElement` | Registers `<takt-analytics>` (from `./element`). |
 
 ### `TaktConfig`
 
-`domain?`, `endpoint?`, `outbound = false`, `files = false` (or `string[]`), `spa = true`, `respectDnt = true`, `excludeLocalhost = true`, `exclude = []` (path prefixes never tracked, e.g. `['/app', '/account']`, segment-bounded, checked at send time).
+`domain?`, `endpoint?`, `outbound = false`, `files = false` (or `string[]`), `spa = true`, `respectDnt = true`, `excludeLocalhost = true`, `exclude = []` (path prefixes never tracked, e.g. `['/app', '/account']`, segment-bounded, checked at send time), `scrubUrl?` (transforms the page URL, the referrer, and the `url` prop of outbound-link and file-download events), `debug = false` (logs each payload with `console.debug` before sending).
 
 ## License
 
