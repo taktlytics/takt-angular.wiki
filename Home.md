@@ -1,6 +1,6 @@
 # @vskstudio/takt-angular
 
-Idiomatic Angular wrapper for [Takt](https://github.com/vskstudio/takt-core), privacy-friendly analytics. Standalone APIs for Angular 17+.
+Idiomatic Angular wrapper for [Takt](https://github.com/taktlytics/takt-core), privacy-friendly analytics. Standalone APIs for Angular 17+.
 
 ## Install
 
@@ -88,7 +88,7 @@ bootstrapApplication(AppComponent, {
 
 `routeTemplateFromSnapshot` follows `firstChild` from the root, joins the non-empty `routeConfig.path` values (layout routes with `path: ''` are skipped) and returns `/` when none is set. In this mode the initial pageview waits for the app to become stable, so the initial navigation has matched its route before the template is read. When the resolver returns nothing, `redactRoutes` still applies and the real path is sent otherwise. The package does not depend on `@angular/router`: the helper only reads the snapshot shape.
 
-On a public site, prefer `redactRoutes`: `routeTemplates` merges every article into one row. The CDN snippet of `@vskstudio/takt-core` does not support these options. Details and pattern syntax: [core wiki, Privacy](https://github.com/vskstudio/takt-core/wiki/Privacy#route-redaction).
+On a public site, prefer `redactRoutes`: `routeTemplates` merges every article into one row. The CDN snippet of `@vskstudio/takt-core` does not support these options. Details and pattern syntax: [core wiki, Privacy](https://github.com/taktlytics/takt-core/wiki/Privacy#route-redaction).
 
 ## Track clicks declaratively
 
@@ -197,6 +197,6 @@ MIT © VSK Studio
 ---
 
 ### Links
-- **Repository**: [github.com/vskstudio/takt-angular](https://github.com/vskstudio/takt-angular)
+- **Repository**: [github.com/taktlytics/takt-angular](https://github.com/taktlytics/takt-angular)
 - **npm**: [`@vskstudio/takt-angular`](https://www.npmjs.com/package/@vskstudio/takt-angular)
-- **Core**: [takt-core](https://github.com/vskstudio/takt-core) · [its wiki](https://github.com/vskstudio/takt-core/wiki)
+- **Core**: [takt-core](https://github.com/taktlytics/takt-core) · [its wiki](https://github.com/taktlytics/takt-core/wiki)
