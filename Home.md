@@ -8,7 +8,7 @@ Idiomatic Angular wrapper for [Takt](https://github.com/taktlytics/takt-core), p
 pnpm add @vskstudio/takt-angular @vskstudio/takt-core
 ```
 
-`@vskstudio/takt-core` is a peer dependency. Since 0.8.0 (route redaction), it must be `>=0.10.0`.
+`@vskstudio/takt-core` is a peer dependency. Since 0.8.0 (route redaction), it must be `>=0.10.0`. Since 0.10.0, it must be `>=0.12.1`.
 
 ## Setup
 
@@ -90,6 +90,8 @@ bootstrapApplication(AppComponent, {
 
 On a public site, prefer `redactRoutes`: `routeTemplates` merges every article into one row. The CDN snippet of `@vskstudio/takt-core` does not support these options. Details and pattern syntax: [core wiki, Privacy](https://github.com/taktlytics/takt-core/wiki/Privacy#route-redaction).
 
+Since 0.10.0 (with `@vskstudio/takt-core` 0.12.1), a path that cannot be decoded, such as one with a malformed percent escape, is sent as `/[redacted]` by default, since the raw value may hide a secret. Set `redactUndecodablePaths: false` in `provideTakt()` to decode it leniently instead.
+
 ## Track clicks declaratively
 
 The `taktEvent` directive resolves the live instance at click time.
@@ -164,6 +166,8 @@ Add a `debug` attribute to log each payload; `debug="false"` or `"0"` turns it o
 
 Add `redact-routes` with a comma-separated list of patterns to send sensitive paths as their pattern: `<takt-analytics redact-routes="/verify/:token, /reset/:code"></takt-analytics>`. The element has no router, so it does not support `routeTemplates`.
 
+Since 0.10.0 the element also takes `track-404` (report 404 pages), `file-extensions` (comma-separated, restricts `files`) and `redact-undecodable-paths="false"` (decode undecodable paths leniently).
+
 Via CDN (bundles core, no build step):
 
 ```html
@@ -188,7 +192,7 @@ Via CDN (bundles core, no build step):
 
 ### `TaktConfig`
 
-`domain?`, `endpoint?`, `outbound = false`, `files = false` (or `string[]`), `spa = true`, `respectDnt = true`, `excludeLocalhost = true`, `exclude = []` (path prefixes never tracked, e.g. `['/app', '/account']`, segment-bounded, checked at send time), `scrubUrl?` (transforms the page URL, the referrer, and the `url` prop of outbound-link and file-download events), `debug = false` (logs each payload with `console.debug` before sending), `redactRoutes = []` (route patterns sent as the pattern instead of the real path, e.g. `['/verify/:token']`, see [Route redaction](#route-redaction)), `routeTemplates = false` (send every page as its route template; needs `routeTemplate`), `routeTemplate?` (returns the current route template; runs in the injection context, so it can `inject(Router)`).
+`domain?`, `endpoint?`, `outbound = false`, `files = false` (or `string[]`), `spa = true`, `respectDnt = true`, `excludeLocalhost = true`, `exclude = []` (path prefixes never tracked, e.g. `['/app', '/account']`, segment-bounded, checked at send time), `scrubUrl?` (transforms the page URL, the referrer, and the `url` prop of outbound-link and file-download events), `debug = false` (logs each payload with `console.debug` before sending), `redactRoutes = []` (route patterns sent as the pattern instead of the real path, e.g. `['/verify/:token']`, see [Route redaction](#route-redaction)), `routeTemplates = false` (send every page as its route template; needs `routeTemplate`), `routeTemplate?` (returns the current route template; runs in the injection context, so it can `inject(Router)`), `redactUndecodablePaths = true` (see above), `track404 = false` (report 404 pages) and `fileExtensions?` (narrows `files`).
 
 ## License
 
