@@ -1,4 +1,4 @@
-### Takt — Ecosystem
+### Takt: Ecosystem
 
 **Core**
 - [takt-core](https://github.com/taktlytics/takt-core/wiki)

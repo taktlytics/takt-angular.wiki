@@ -133,11 +133,11 @@ import { TaktBadgeComponent, TaktEmbedComponent } from '@vskstudio/takt-angular'
 export class StatsComponent {}
 ```
 
-**`<takt-badge>`** inputs: `domain` (required), `variant` (`'a' | 'b' | 'd'`), `glyph` (`'unplug' | 'dash' | 'off' | 'eyeoff'`), `lang` (`'fr' | 'en'`), `host`, and `alt` — an overridable label that defaults to `"takt"`.
+**`<takt-badge>`** inputs: `domain` (required), `variant` (`'a' | 'b' | 'd'`), `glyph` (`'unplug' | 'dash' | 'off' | 'eyeoff'`), `lang` (`'fr' | 'en'`), `host`, and `alt`, an overridable label that defaults to `"takt"`.
 
 **`<takt-embed>`** inputs: `domain` (required), `theme` (`'light' | 'dark' | 'auto'`), `lang`, `host`, `width` (404), `height` (264), `title` (`"takt"`).
 
-The optional `host` input must be an absolute `http(s)` URL — core validates it (throwing on anything else, e.g. a `javascript:` URL) and reduces a valid host to its origin (dropping any path or query). An empty `host` targets the same origin. The embed `src` is built by core's trusted URL builder and only then passed through `bypassSecurityTrustResourceUrl`, so the sanitizer bypass only ever trusts a scheme-checked URL.
+The optional `host` input must be an absolute `http(s)` URL. Core validates it (throwing on anything else, e.g. a `javascript:` URL) and reduces a valid host to its origin (dropping any path or query). An empty `host` targets the same origin. The embed `src` is built by core's trusted URL builder and only then passed through `bypassSecurityTrustResourceUrl`, so the sanitizer bypass only ever trusts a scheme-checked URL.
 
 Read public stats programmatically with `createStats`:
 
@@ -179,11 +179,11 @@ Via CDN (bundles core, no build step):
 
 | Export | Description |
 | --- | --- |
-| `provideTakt(config?)` | `EnvironmentProviders` — install at bootstrap. |
+| `provideTakt(config?)` | `EnvironmentProviders`. Install at bootstrap. |
 | `TaktService` | Injectable: `track`, `pageview`, `optOut`, `optIn`, `isOptedOut`, `instance`. |
 | `TaktEventDirective` | `[taktEvent]` standalone directive for click tracking. |
-| `TaktBadgeComponent` | `<takt-badge>` standalone component — server-rendered SVG badge. |
-| `TaktEmbedComponent` | `<takt-embed>` standalone component — sandboxed server-rendered iframe. |
+| `TaktBadgeComponent` | `<takt-badge>` standalone component, server-rendered SVG badge. |
+| `TaktEmbedComponent` | `<takt-embed>` standalone component, sandboxed server-rendered iframe. |
 | `createStats(opts?)` | Public stats client (`summary`/`timeseries`/`realtime`/`breakdown`). |
 | `optOut`, `optIn`, `isOptedOut` | Consent functions re-exported from core, usable without any instance. |
 | `routeTemplateFromSnapshot(root)` | Builds a route template (`/users/:id`) from a router snapshot, for `routeTemplate`. |
