@@ -8,7 +8,7 @@ Idiomatic Angular wrapper for [Takt](https://github.com/taktlytics/takt-core), p
 pnpm add @vskstudio/takt-angular @vskstudio/takt-core
 ```
 
-`@vskstudio/takt-core` is a peer dependency. Since 0.8.0 (route redaction), it must be `>=0.10.0`. Since 0.10.0, it must be `>=0.12.1`.
+`@vskstudio/takt-core` is a peer dependency. Since 0.8.0 (route redaction), it must be `>=0.10.0`. Since 0.10.1, it must be `>=0.12.2`.
 
 ## Setup
 
